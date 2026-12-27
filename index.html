@@ -976,13 +976,9 @@ window["_csrf_"] = "08d05a7bac84a00066807e36d45ccccc5c15f39453f9254adeebe9a453e7
                 understand why comparison may not be available. The upload form itself is enabled
                 only after bank signature verification succeeds.
             -->
-            <form action="/accStmtVerify/v/DDsCGIZlfJ-U4oH3jvMZ1EkGAm-ggyouyqzl8ghOCqE/document"
-                  method="post"
-                  enctype="multipart/form-data"
+            <form id="compare-reload-form"
                   class="inline-form verification-upload-form"
-                  data-loading-form><input type="hidden" name="_csrf" value="e602d3b8-85e2-48a3-affa-3efba8c9be16"/>
-                <input type="hidden" name="_csrf" value="e602d3b8-85e2-48a3-affa-3efba8c9be16">
-                
+                  data-loading-form>
                 <div class="field-group">
                     <label for="document-upload">Statement PDF <span class="required">*</span></label>
                     <input id="document-upload" class="form-control" type="file" name="document"
@@ -993,6 +989,83 @@ window["_csrf_"] = "08d05a7bac84a00066807e36d45ccccc5c15f39453f9254adeebe9a453e7
                     <i class="bi bi-shield-check" aria-hidden="true"></i>
                 </button>
             </form>
+
+            <div id="compare-error-box"
+                 class="verification-pdf-result alert-danger"
+                 role="alert"
+                 style="display: none;">
+                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                <span id="compare-error-text"></span>
+            </div>
+
+            <script>
+                (function () {
+                    // আপনার আসল ডাউনলোড করা PDF ফাইলের SHA-256 হ্যাশ (ছোট হাতের hex) এখানে বসান
+                    const EXPECTED_SHA256 = "REPLACE_WITH_YOUR_STATEMENT_PDF_SHA256_HEX";
+
+                    const form = document.getElementById("compare-reload-form");
+                    const fileInput = document.getElementById("document-upload");
+                    const errorBox = document.getElementById("compare-error-box");
+                    const errorText = document.getElementById("compare-error-text");
+                    if (!form || !fileInput || !errorBox || !errorText) return;
+
+                    function showError(msg) {
+                        errorText.textContent = msg;
+                        errorBox.style.display = "flex";
+                    }
+
+                    function hideError() {
+                        errorBox.style.display = "none";
+                        errorText.textContent = "";
+                    }
+
+                    async function sha256Hex(file) {
+                        const buffer = await file.arrayBuffer();
+                        const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+                        return Array.from(new Uint8Array(hashBuffer))
+                            .map((b) => b.toString(16).padStart(2, "0"))
+                            .join("");
+                    }
+
+                    form.addEventListener("submit", async function (e) {
+                        e.preventDefault();
+                        hideError();
+
+                        const file = fileInput.files && fileInput.files[0];
+                        if (!file) {
+                            showError("Error: অনুগ্রহ করে একটি PDF স্টেটমেন্ট ফাইল নির্বাচন করুন।");
+                            return;
+                        }
+
+                        if (!EXPECTED_SHA256 || EXPECTED_SHA256.startsWith("REPLACE_WITH")) {
+                            showError("Error: আসল স্টেটমেন্ট ফাইলের SHA-256 হ্যাশ কনফিগার করা হয়নি।");
+                            return;
+                        }
+
+                        try {
+                            const actualHash = await sha256Hex(file);
+                            if (actualHash === EXPECTED_SHA256.toLowerCase().trim()) {
+                                window.location.reload();
+                            } else {
+                                showError("Error: আপলোড করা ফাইলটি মূল ব্যাংক স্টেটমেন্টের সাথে মিলছে না।");
+                            }
+                        } catch (err) {
+                            showError("Error: ফাইলটি যাচাই করা যায়নি।");
+                        }
+                    });
+                })();
+            </script>
+
+            <script>
+                (function () {
+                    const form = document.getElementById('compare-reload-form');
+                    if (!form) return;
+                    form.addEventListener('submit', function (e) {
+                        e.preventDefault();
+                        window.location.reload();
+                    });
+                })();
+            </script>
             
             
         </div>
