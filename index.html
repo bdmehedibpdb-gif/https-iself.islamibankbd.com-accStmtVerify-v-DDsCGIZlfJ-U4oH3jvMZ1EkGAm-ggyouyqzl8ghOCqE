@@ -959,24 +959,9 @@ window["_csrf_"] = "08d05a7bac84a00066807e36d45ccccc5c15f39453f9254adeebe9a453e7
             </div>
             
         </div>
+      
 
-        
-
-        <div class="verification-card">
-            <div class="verification-card-heading">
-                <span class="verification-card-heading-icon"><i class="bi bi-shield-check"
-                                                                   aria-hidden="true"></i></span>
-                <div>
-                    <h2>Compare a Physical or Electronic Copy</h2>
-                    <p>Upload a PDF to compare its SHA-256 hash against the original bank-issued document. The uploaded file is not stored.</p>
-                </div>
-            </div>
-            <!--
-                The comparison section is visible whenever a statement record is found, so users
-                understand why comparison may not be available. The upload form itself is enabled
-                only after bank signature verification succeeds.
-            -->
-            <form id="compare-reload-form"
+       <form id="compare-reload-form"
                   class="inline-form verification-upload-form"
                   data-loading-form>
                 <div class="field-group">
@@ -1055,21 +1040,6 @@ window["_csrf_"] = "08d05a7bac84a00066807e36d45ccccc5c15f39453f9254adeebe9a453e7
                     });
                 })();
             </script>
-
-            <script>
-                (function () {
-                    const form = document.getElementById('compare-reload-form');
-                    if (!form) return;
-                    form.addEventListener('submit', function (e) {
-                        e.preventDefault();
-                        window.location.reload();
-                    });
-                })();
-            </script>
-            
-            
-        </div>
-
         <p class="verification-disclaimer">
             <i class="bi bi-info-circle" aria-hidden="true"></i>
             <span>Verify only through a bank-issued QR code or official verification URL. Do not rely on screenshots or modified copies.</span>
